@@ -89,7 +89,7 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
             // 查询条件
             var q = new QueryableBuilder<User>();
 
-            string searchText = ttbSearchMessage.Text?.Trim();
+            string searchText = tbxSearchMessage.Text?.Trim();
             if (!String.IsNullOrEmpty(searchText))
             {
                 q.AddWhere("(Users.Name LIKE @SearchText OR Users.ChineseName LIKE @SearchText)");
@@ -162,20 +162,8 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
             await LoadGrid2DataAsync();
         }
 
-        protected async Task ttbSearchMessage_Trigger1ClickAsync(object sender, EventArgs e)
+        protected async Task tbxSearchMessage_SearchAsync(object sender, EventArgs e)
         {
-            // 清空输入框的内容，并隐藏清空图标
-            ttbSearchMessage.Text = String.Empty;
-            ttbSearchMessage.ShowTrigger1 = false;
-
-            await LoadGrid2DataAsync();
-        }
-
-        protected async Task ttbSearchMessage_Trigger2ClickAsync(object sender, EventArgs e)
-        {
-            // 显示清空图标
-            ttbSearchMessage.ShowTrigger1 = true;
-
             await LoadGrid2DataAsync();
         }
 
