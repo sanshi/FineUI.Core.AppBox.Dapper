@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CorePowerEdit")]
+    [CheckPower("CorePowerEdit")]
     public partial class PowerEditModel : AdminPageBase
     {
         #region Fields

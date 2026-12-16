@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreDeptUserView")]
+    [CheckPower("CoreDeptUserView")]
     public partial class DeptUserModel : AdminPageBase
     {
         #region Fields
@@ -165,32 +165,20 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 
         #endregion
 
-        #region Page_CustomEvent
+        #region 自定义回发
 
-        protected async Task Page_CustomEventAsync(object sender, CustomEventArgs e)
+        [CheckPower("CoreDeptUserDelete")]
+        protected async Task Grid2_DeleteRowsAsync(object sender, CustomEventArgs e)
         {
-            var eventName = e.EventName;
             var eventArguments = e.EventArgumentsAsJObject;
+            // 删除某些行
+            var rowIDs = eventArguments.Value<JArray>("rowIDs").ToObject<int[]>();
 
-            if (eventName == "Grid2_DeleteRows")
-            {
-                // 删除某些行
-                var rowIDs = eventArguments.Value<JArray>("rowIDs").ToObject<int[]>();
-
-                await DeleteRowsAsync(rowIDs);
-            }
-
+            await DeleteRowsAsync(rowIDs);
         }
 
         private async Task DeleteRowsAsync(int[] rowIDs)
         {
-            // 在操作之前进行权限检查
-            if (!CheckPower("CoreDeptUserDelete"))
-            {
-                CheckPowerFailWithAlert();
-                return;
-            }
-
             // 左侧表格选中的行
             if (String.IsNullOrEmpty(Grid1.SelectedRowID))
             {
@@ -199,7 +187,8 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
             var deptID = Convert.ToInt32(Grid1.SelectedRowID);
 
 
-            await DB.ExecuteAsync("UPDATE Users SET DeptID = null WHERE ID IN @UserIDs", new { UserIDs = rowIDs });
+            await DB.ExecuteAsync("UPDATE Users SET DeptID = null WHERE DeptID = @DeptID AND ID IN @UserIDs",
+                new { DeptID = deptID, UserIDs = rowIDs });
 
 
             await LoadGrid2DataAsync();
@@ -207,17 +196,15 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 
         #endregion
 
-        #region Grid2_RowCommand
+        #region Grid2_Delete
 
-        protected async Task Grid2_RowCommandAsync(object sender, GridRowCommandEventArgs e)
+        [CheckPower("CoreDeptUserDelete")]
+        protected async Task Grid2_DeleteAsync(object sender, GridRowCommandEventArgs e)
         {
-            if (e.CommandName == "Delete")
-            {
-                // 删除行
-                var rowID = Convert.ToInt32(e.RowID);
+            // 删除行
+            var rowID = Convert.ToInt32(e.RowID);
 
-                await DeleteRowsAsync(new int[] { rowID });
-            }
+            await DeleteRowsAsync(new int[] { rowID });
         }
 
         #endregion

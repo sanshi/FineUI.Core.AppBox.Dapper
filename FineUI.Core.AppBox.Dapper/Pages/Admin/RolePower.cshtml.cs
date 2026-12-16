@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreRolePowerView")]
+    [CheckPower("CoreRolePowerView")]
     public partial class RolePowerModel : AdminPageBase
     {
         #region Fields
@@ -158,48 +158,36 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 
         #endregion
 
-        #region Page_CustomEvent
+        #region 自定义回发
 
-        protected async Task Page_CustomEventAsync(object sender, CustomEventArgs e)
+        [CheckPower("CoreRolePowerEdit")]
+        protected async Task Grid2_SavePowersAsync(object sender, CustomEventArgs e)
         {
-            var eventName = e.EventName;
             var eventArguments = e.EventArgumentsAsJObject;
+            // 更新权限
+            var powerIDs = eventArguments.Value<JArray>("powerIDs").ToObject<int[]>();
 
-            if (eventName == "Grid2_SavePowers")
+            if (String.IsNullOrEmpty(Grid1.SelectedRowID))
             {
-                // 更新权限
-                var powerIDs = eventArguments.Value<JArray>("powerIDs").ToObject<int[]>();
+                return;
+            }
+            var roleID = Convert.ToInt32(Grid1.SelectedRowID);
 
-                // 在操作之前进行权限检查
-                if (!CheckPower("CoreRolePowerEdit"))
-                {
-                    CheckPowerFailWithAlert();
-                    return;
-                }
+            // 当前角色新的权限列表
+            using (var transactionScope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+            {
+                await DB.ExecuteAsync("DELETE FROM RolePowers WHERE RoleID = @RoleID", new { RoleID = roleID });
+                await DB.ExecuteAsync("INSERT RolePowers (RoleID, PowerID) VALUES (@RoleID, @PowerID)", powerIDs.Select(u => new { PowerID = u, RoleID = roleID }).ToList());
 
-                if (String.IsNullOrEmpty(Grid1.SelectedRowID))
-                {
-                    return;
-                }
-                var roleID = Convert.ToInt32(Grid1.SelectedRowID);
-
-                // 当前角色新的权限列表
-                using (var transactionScope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
-                {
-                    await DB.ExecuteAsync("DELETE FROM RolePowers WHERE RoleID = @RoleID", new { RoleID = roleID });
-                    await DB.ExecuteAsync("INSERT RolePowers (RoleID, PowerID) VALUES (@RoleID, @PowerID)", powerIDs.Select(u => new { PowerID = u, RoleID = roleID }).ToList());
-
-                    transactionScope.Complete();
-                }
-
-                // 这个角色下的在线用户，下次请求即按新权限判定
-                InvalidatePermissionCaches();
-
-                Alert.ShowInTop("当前角色的权限更新成功！");
-
-                //await LoadGrid2DataAsync();
+                transactionScope.Complete();
             }
 
+            // 这个角色下的在线用户，下次请求即按新权限判定
+            InvalidatePermissionCaches();
+
+            Alert.ShowInTop("当前角色的权限更新成功！");
+
+            //await LoadGrid2DataAsync();
         }
 
         #endregion

@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreDeptUserNew")]
+    [CheckPower("CoreDeptUserNew")]
     public partial class DeptUserNewModel : AdminPageBase
     {
         #region Fields

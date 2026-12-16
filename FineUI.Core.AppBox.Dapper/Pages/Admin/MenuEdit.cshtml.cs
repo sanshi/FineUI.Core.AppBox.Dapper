@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreMenuEdit")]
+    [CheckPower("CoreMenuEdit")]
     public partial class MenuEditModel : AdminPageBase
     {
         #region Fields

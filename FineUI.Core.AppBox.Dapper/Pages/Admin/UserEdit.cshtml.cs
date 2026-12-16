@@ -12,7 +12,7 @@ using System.Transactions;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreUserEdit")]
+    [CheckPower("CoreUserEdit")]
     public partial class UserEditModel : AdminPageBase
     {
         #region Fields

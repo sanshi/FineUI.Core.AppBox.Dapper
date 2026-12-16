@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreTitleView")]
+    [CheckPower("CoreTitleView")]
     public partial class TitleModel : AdminPageBase
     {
         #region Fields
@@ -106,34 +106,25 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 
         #endregion
 
-        #region Grid1_RowCommand
+        #region Grid1_Delete
 
-        protected async Task Grid1_RowCommandAsync(object sender, GridRowCommandEventArgs e)
+        [CheckPower("CoreTitleDelete")]
+        protected async Task Grid1_DeleteAsync(object sender, GridRowCommandEventArgs e)
         {
-            if (e.CommandName == "Delete")
+            // 删除行
+            var rowID = Convert.ToInt32(e.RowID);
+
+            int userCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM TitleUsers WHERE TitleID = @TitleID", new { TitleID = rowID });
+            if (userCount > 0)
             {
-                // 删除行
-                var rowID = Convert.ToInt32(e.RowID);
-
-                // 在操作之前进行权限检查
-                if (!CheckPower("CoreTitleDelete"))
-                {
-                    CheckPowerFailWithAlert();
-                    return;
-                }
-
-                int userCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM TitleUsers WHERE TitleID = @TitleID", new { TitleID = rowID });
-                if (userCount > 0)
-                {
-                    Alert.ShowInTop("删除失败！需要先清空属于此职称的用户！");
-                    return;
-                }
-
-                // 执行数据库操作
-                await DB.ExecuteAsync("DELETE FROM Titles WHERE ID = @TitleID", new { TitleID = rowID });
-
-                await LoadDataAsync();
+                Alert.ShowInTop("删除失败！需要先清空属于此职称的用户！");
+                return;
             }
+
+            // 执行数据库操作
+            await DB.ExecuteAsync("DELETE FROM Titles WHERE ID = @TitleID", new { TitleID = rowID });
+
+            await LoadDataAsync();
         }
 
         #endregion

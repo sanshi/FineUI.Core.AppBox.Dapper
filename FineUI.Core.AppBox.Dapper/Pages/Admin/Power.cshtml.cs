@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CorePowerView")]
+    [CheckPower("CorePowerView")]
     public partial class PowerModel : AdminPageBase
     {
         #region Fields
@@ -106,37 +106,28 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 
         #endregion
 
-        #region Grid1_RowCommand
+        #region Grid1_Delete
 
-        protected async Task Grid1_RowCommandAsync(object sender, GridRowCommandEventArgs e)
+        [CheckPower("CorePowerDelete")]
+        protected async Task Grid1_DeleteAsync(object sender, GridRowCommandEventArgs e)
         {
-            if (e.CommandName == "Delete")
+            // 删除行
+            var rowID = Convert.ToInt32(e.RowID);
+
+            int roleCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM RolePowers WHERE PowerID = @PowerID", new { PowerID = rowID });
+            if (roleCount > 0)
             {
-                // 删除行
-                var rowID = Convert.ToInt32(e.RowID);
-
-                // 在操作之前进行权限检查
-                if (!CheckPower("CorePowerDelete"))
-                {
-                    CheckPowerFailWithAlert();
-                    return;
-                }
-
-                int roleCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM RolePowers WHERE PowerID = @PowerID", new { PowerID = rowID });
-                if (roleCount > 0)
-                {
-                    Alert.ShowInTop("删除失败！需要先清空使用此权限的角色！");
-                    return;
-                }
-
-                // 执行数据库操作
-                await DB.ExecuteAsync("DELETE FROM Powers WHERE ID = @PowerID", new { PowerID = rowID });
-
-                // 权限没了，引用它的角色，其成员的权限视图也变了
-                InvalidatePermissionCaches();
-
-                await LoadDataAsync();
+                Alert.ShowInTop("删除失败！需要先清空使用此权限的角色！");
+                return;
             }
+
+            // 执行数据库操作
+            await DB.ExecuteAsync("DELETE FROM Powers WHERE ID = @PowerID", new { PowerID = rowID });
+
+            // 权限没了，引用它的角色，其成员的权限视图也变了
+            InvalidatePermissionCaches();
+
+            await LoadDataAsync();
         }
 
         #endregion

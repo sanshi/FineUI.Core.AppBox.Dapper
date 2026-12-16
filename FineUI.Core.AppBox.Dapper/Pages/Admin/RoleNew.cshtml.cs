@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreRoleNew")]
+    [CheckPower("CoreRoleNew")]
     public partial class RoleNewModel : AdminPageBase
     {
         #region Fields

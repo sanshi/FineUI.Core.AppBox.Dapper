@@ -12,7 +12,7 @@ using Newtonsoft.Json.Linq;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreRoleView")]
+    [CheckPower("CoreRoleView")]
     public partial class RoleModel : AdminPageBase
     {
         #region Fields
@@ -106,37 +106,28 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 
         #endregion
 
-        #region Grid1_RowCommand
+        #region Grid1_Delete
 
-        protected async Task Grid1_RowCommandAsync(object sender, GridRowCommandEventArgs e)
+        [CheckPower("CoreRoleDelete")]
+        protected async Task Grid1_DeleteAsync(object sender, GridRowCommandEventArgs e)
         {
-            if (e.CommandName == "Delete")
+            // 删除行
+            var rowID = Convert.ToInt32(e.RowID);
+
+            int userCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM RoleUsers WHERE RoleID = @RoleID", new { RoleID = rowID });
+            if (userCount > 0)
             {
-                // 删除行
-                var rowID = Convert.ToInt32(e.RowID);
-
-                // 在操作之前进行权限检查
-                if (!CheckPower("CoreRoleDelete"))
-                {
-                    CheckPowerFailWithAlert();
-                    return;
-                }
-
-                int userCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM RoleUsers WHERE RoleID = @RoleID", new { RoleID = rowID });
-                if (userCount > 0)
-                {
-                    Alert.ShowInTop("删除失败！需要先清空属于此角色的用户！");
-                    return;
-                }
-
-                // 执行数据库操作
-                await DB.ExecuteAsync("DELETE FROM Roles WHERE ID = @RoleID", new { RoleID = rowID });
-
-                // 角色没了，其成员的权限视图变了
-                InvalidatePermissionCaches();
-
-                await LoadDataAsync();
+                Alert.ShowInTop("删除失败！需要先清空属于此角色的用户！");
+                return;
             }
+
+            // 执行数据库操作
+            await DB.ExecuteAsync("DELETE FROM Roles WHERE ID = @RoleID", new { RoleID = rowID });
+
+            // 角色没了，其成员的权限视图变了
+            InvalidatePermissionCaches();
+
+            await LoadDataAsync();
         }
 
         #endregion

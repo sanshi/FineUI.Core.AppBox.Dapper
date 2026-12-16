@@ -12,7 +12,7 @@ using System.Transactions;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreUserNew")]
+    [CheckPower("CoreUserNew")]
     public partial class UserNewModel : AdminPageBase
     {
         #region Fields

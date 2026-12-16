@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreTitleUserNew")]
+    [CheckPower("CoreTitleUserNew")]
     public partial class TitleUserNewModel : AdminPageBase
     {
         #region Fields

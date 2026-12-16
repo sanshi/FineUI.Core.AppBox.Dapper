@@ -11,7 +11,7 @@ using Newtonsoft.Json.Linq;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreDeptView")]
+    [CheckPower("CoreDeptView")]
     public partial class DeptModel : AdminPageBase
     {
         #region Fields
@@ -65,42 +65,32 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
         #endregion
 
 
-        #region Grid1_RowCommand
+        #region Grid1_Delete
 
-        protected async Task Grid1_RowCommandAsync(object sender, GridRowCommandEventArgs e)
+        [CheckPower("CoreDeptDelete")]
+        protected async Task Grid1_DeleteAsync(object sender, GridRowCommandEventArgs e)
         {
-            if (e.CommandName == "Delete")
+            // 删除行
+            var rowID = Convert.ToInt32(e.RowID);
+
+            int userCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM Users WHERE DeptID = @DeptID", new { DeptID = rowID });
+            if (userCount > 0)
             {
-                // 删除行
-                var rowID = Convert.ToInt32(e.RowID);
-
-                // 在操作之前进行权限检查
-                if (!CheckPower("CoreDeptDelete"))
-                {
-                    CheckPowerFailWithAlert();
-                    return;
-                }
-
-                int userCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM Users WHERE DeptID = @DeptID", new { DeptID = rowID });
-                if (userCount > 0)
-                {
-                    Alert.ShowInTop("删除失败！需要先清空属于此部门的用户！");
-                    return;
-                }
-
-                int childCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM Depts WHERE ParentID = @DeptID", new { DeptID = rowID });
-                if (childCount > 0)
-                {
-                    Alert.ShowInTop("删除失败！请先删除子部门！");
-                    return;
-                }
-
-                await DB.ExecuteAsync("DELETE FROM Depts WHERE ID = @DeptID", new { DeptID = rowID });
-
-
-                await LoadDataAsync();
-				
+                Alert.ShowInTop("删除失败！需要先清空属于此部门的用户！");
+                return;
             }
+
+            int childCount = await DB.QuerySingleAsync<int>("SELECT COUNT(*) FROM Depts WHERE ParentID = @DeptID", new { DeptID = rowID });
+            if (childCount > 0)
+            {
+                Alert.ShowInTop("删除失败！请先删除子部门！");
+                return;
+            }
+
+            await DB.ExecuteAsync("DELETE FROM Depts WHERE ID = @DeptID", new { DeptID = rowID });
+
+
+            await LoadDataAsync();
         }
 
         #endregion

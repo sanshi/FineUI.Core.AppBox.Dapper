@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreUserView")]
+    [CheckPower("CoreUserView")]
     public partial class UserListModel : AdminPageBase
     {
         #region Fields
@@ -130,54 +130,41 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 
         #endregion
 
-        #region Page_CustomEvent
+        #region 自定义回发
 
-        protected async Task Page_CustomEventAsync(object sender, CustomEventArgs e)
+        [CheckPower("CoreUserDelete")]
+        protected async Task Grid1_DeleteRowsAsync(object sender, CustomEventArgs e)
         {
-            var eventName = e.EventName;
             var eventArguments = e.EventArgumentsAsJObject;
+            // 删除某些行
+            var rowIDs = eventArguments.Value<JArray>("rowIDs").ToObject<int[]>();
 
-            if (eventName == "Grid1_DeleteRows")
+            await DeleteRowsAsync(rowIDs);
+        }
+
+        [CheckPower("CoreUserEdit")]
+        protected async Task Grid1_EnableRowsAsync(object sender, CustomEventArgs e)
+        {
+            var eventArguments = e.EventArgumentsAsJObject;
+            // 禁用启用某些行
+            var rowIDs = eventArguments.Value<JArray>("rowIDs").ToObject<int[]>();
+            int enabled = eventArguments.Value<string>("action") == "enable" ? 1 : 0;
+
+            // 列表里看不到 admin，但回传的主键不可信：超级管理员不能被禁用
+            var adminCount = await DB.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Users WHERE ID IN @IDs AND Name = 'admin'", new { IDs = rowIDs });
+            if (adminCount > 0)
             {
-                // 删除某些行
-                var rowIDs = eventArguments.Value<JArray>("rowIDs").ToObject<int[]>();
-
-                await DeleteRowsAsync(rowIDs);
+                Alert.ShowInTop("不能修改超级管理员（admin）的启用状态！");
+                return;
             }
-            else if (eventName == "Grid1_EnableRows")
-            {
-                // 禁用启用某些行
-                var rowIDs = eventArguments.Value<JArray>("rowIDs").ToObject<int[]>();
-                int enabled = eventArguments.Value<string>("action") == "enable" ? 1 : 0;
 
-                if (!CheckPower("CoreUserEdit"))
-                {
-                    CheckPowerFailWithAlert();
-                    return;
-                }
+            await DB.ExecuteAsync("UPDATE Users SET Enabled = @Enabled WHERE ID IN @IDs", new { IDs = rowIDs, Enabled = enabled });
 
-                // 列表里看不到 admin，但回传的主键不可信：超级管理员不能被禁用
-                var adminCount = await DB.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Users WHERE ID IN @IDs AND Name = 'admin'", new { IDs = rowIDs });
-                if (adminCount > 0)
-                {
-                    Alert.ShowInTop("不能修改超级管理员（admin）的启用状态！");
-                    return;
-                }
-
-                await DB.ExecuteAsync("UPDATE Users SET Enabled = @Enabled WHERE ID IN @IDs", new { IDs = rowIDs, Enabled = enabled });
-
-                await LoadDataAsync();
-            }
+            await LoadDataAsync();
         }
 
         private async Task DeleteRowsAsync(int[] rowIDs)
         {
-            if (!CheckPower("CoreUserDelete"))
-            {
-                CheckPowerFailWithAlert();
-                return;
-            }
-
             var usersToDelete = (await DB.QueryAsync<User>("SELECT * FROM Users WHERE ID IN @IDs", new { IDs = rowIDs })).ToList();
             
             if (usersToDelete.Any(u => u.Name == "admin"))
@@ -195,17 +182,15 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
         #endregion
 
 
-        #region Grid1_RowCommand
+        #region Grid1_Delete
 
-        protected async Task Grid1_RowCommandAsync(object sender, GridRowCommandEventArgs e)
+        [CheckPower("CoreUserDelete")]
+        protected async Task Grid1_DeleteAsync(object sender, GridRowCommandEventArgs e)
         {
-            if (e.CommandName == "Delete")
-            {
-                // 删除行
-                var rowID = Convert.ToInt32(e.RowID);
+            // 删除行
+            var rowID = Convert.ToInt32(e.RowID);
 
-                await DeleteRowsAsync(new int[] { rowID });
-            }
+            await DeleteRowsAsync(new int[] { rowID });
         }
 
         #endregion

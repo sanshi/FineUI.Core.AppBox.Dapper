@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FineUI.Core.AppBox.Dapper.Pages.Admin
 {
-    [CheckPower(Name = "CoreUserChangePassword")]
+    [CheckPower("CoreUserChangePassword")]
     public partial class UserChangePasswordModel : AdminPageBase
     {
         #region Fields
