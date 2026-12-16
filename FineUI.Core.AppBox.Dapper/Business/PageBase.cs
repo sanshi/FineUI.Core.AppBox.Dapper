@@ -383,7 +383,7 @@ namespace FineUI.Core.AppBox.Dapper
             }
 
             string message = GetPowerDeniedMessage(powerName);
-            FineUI.Core.PageContext.AbortPostback(ClientCommand.Notify(message, MessageBoxIcon.Warning));
+            FineUI.Core.PageContext.AbortPostback(ClientCommand.Alert(message, MessageBoxIcon.Error));
             return false;
         }
 
