@@ -154,7 +154,7 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
             var adminCount = await DB.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Users WHERE ID IN @IDs AND Name = 'admin'", new { IDs = rowIDs });
             if (adminCount > 0)
             {
-                Alert.ShowInTop("不能修改超级管理员（admin）的启用状态！");
+                Alert.ShowInTop("不能修改超级管理员（admin）的启用状态！", MessageBoxKind.Warning);
                 return;
             }
 
@@ -169,7 +169,7 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
             
             if (usersToDelete.Any(u => u.Name == "admin"))
             {
-                Alert.ShowInTop("不能删除超级管理员（admin）！");
+                Alert.ShowInTop("不能删除超级管理员（admin）！", MessageBoxKind.Warning);
                 return;
             }
 

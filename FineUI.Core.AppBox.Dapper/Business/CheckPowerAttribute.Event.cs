@@ -27,7 +27,7 @@ namespace FineUI.Core.AppBox.Dapper
                 Name, context.PageType.Name, context.HandlerMethod.Name);
 
             string message = PageBase.GetPowerDeniedMessage(Name);
-            return Task.FromResult(ClientCommand.Alert(message, MessageBoxIcon.Error));
+            return Task.FromResult(ClientCommand.Alert(message, MessageBoxKind.Error));
         }
     }
 }

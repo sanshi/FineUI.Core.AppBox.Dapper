@@ -383,7 +383,7 @@ namespace FineUI.Core.AppBox.Dapper
             }
 
             string message = GetPowerDeniedMessage(powerName);
-            FineUI.Core.PageContext.AbortPostback(ClientCommand.Alert(message, MessageBoxIcon.Error));
+            FineUI.Core.PageContext.AbortPostback(ClientCommand.Alert(message, MessageBoxKind.Error));
             return false;
         }
 
@@ -417,7 +417,7 @@ namespace FineUI.Core.AppBox.Dapper
         /// </summary>
         public static void CheckPowerFailWithAlert()
         {
-            Alert.ShowInTop(CHECK_POWER_FAIL_ACTION_MESSAGE);
+            Alert.ShowInTop(CHECK_POWER_FAIL_ACTION_MESSAGE, MessageBoxKind.Error);
         }
 
         /// <summary>
