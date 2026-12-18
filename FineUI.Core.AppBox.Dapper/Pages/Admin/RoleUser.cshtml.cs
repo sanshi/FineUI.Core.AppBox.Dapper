@@ -203,7 +203,7 @@ namespace FineUI.Core.AppBox.Dapper.Pages.Admin
         #region Grid2_Delete
 
         [CheckPower("CoreRoleUserDelete")]
-        protected async Task Grid2_DeleteAsync(object sender, GridRowCommandEventArgs e)
+        protected async Task Grid2_DeleteAsync(object sender, GridCommandEventArgs e)
         {
             // 删除行
             var rowID = Convert.ToInt32(e.RowID);
