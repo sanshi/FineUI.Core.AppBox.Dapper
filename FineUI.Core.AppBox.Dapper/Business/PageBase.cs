@@ -199,7 +199,7 @@ namespace FineUI.Core.AppBox.Dapper
 
         #endregion
 
-        #region GetRequestEventArguments
+        #region GetRequestEventTarget
 
         /// <summary>
         /// 获取回发的目标控件
@@ -210,24 +210,6 @@ namespace FineUI.Core.AppBox.Dapper
             return Request.Form["__EVENTTARGET"];
         }
 
-        /// <summary>
-        /// 获取回发的参数
-        /// </summary>
-        /// <returns></returns>
-        public string GetRequestEventArgument()
-        {
-            return Request.Form["__EVENTARGUMENT"];
-        }
-
-        /// <summary>
-        /// 获取回发的参数列表
-        /// </summary>
-        /// <returns></returns>
-        public string[] GetRequestEventArguments()
-        {
-            var arg = GetRequestEventArgument();
-            return arg.Split("$");
-        }
         #endregion
 
         #region ShowNotify
