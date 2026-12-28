@@ -305,29 +305,17 @@ namespace FineUI.Core.AppBox.Dapper
         protected async Task RegisterOnlineUserAsync(int userID)
         {
             DateTime now = DateTime.Now;
-
-            Online online = await DB.QueryFirstOrDefaultAsync<Online>("SELECT * FROM Onlines WHERE UserID = @UserID", new { UserID = userID });
-
-            // 如果不存在，就创建一条新的记录
-            var isNew = false;
-            if (online == null)
+            // 两个会话同时首次登录时，由 UserID 唯一索引决定插入还是更新。
+            const string sql = @"INSERT INTO onlines (UserID, IPAdddress, LoginTime, UpdateTime)
+                                  VALUES (@UserID, @IP, @Now, @Now)
+                                  ON DUPLICATE KEY UPDATE
+                                      IPAdddress = @IP, LoginTime = @Now, UpdateTime = @Now";
+            await DB.ExecuteAsync(sql, new
             {
-                isNew = true;
-                online = new Online();
-            }
-            online.UserID = userID;
-            online.IPAdddress = Request.HttpContext.Connection.RemoteIpAddress.ToString();
-            online.LoginTime = now;
-            online.UpdateTime = now;
-
-            if (isNew)
-            {
-                await ExecuteInsertAsync<Online>(online, "UserID", "IPAdddress", "LoginTime", "UpdateTime");
-            }
-            else
-            {
-                await ExecuteUpdateAsync<Online>(online, "UserID", "IPAdddress", "LoginTime", "UpdateTime");
-            }
+                UserID = userID,
+                IP = Request.HttpContext.Connection.RemoteIpAddress.ToString(),
+                Now = now
+            });
 
             // 记录本次更新时间
             HttpContext.Session.SetObject<DateTime>(SK_ONLINE_UPDATE_TIME, now);
